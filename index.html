@@ -234,4 +234,90 @@
     <div class="result-area" id="resultArea">
       <div class="result-card" id="resultCard">
         <span class="badge" id="resultBadge">월세 세액공제 대상</span>
-        <div class="amount"
+        <div class="amount" id="refundAmount">0원</div>
+        <p class="desc" id="resultDesc"></p>
+
+        <div class="detail-list" id="detailList"></div>
+      </div>
+      <p class="notice">
+        * 본 계산 결과는 예상치이며, 실제 환급액은 본인의 기납부세액(결정세액) 및 다른 공제 항목에 따라 달라질 수 있습니다.<br />
+        * 관리비·공과금은 공제 대상에서 제외됩니다.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function formatWon(manwon) {
+      const won = Math.round(manwon * 10000);
+      return won.toLocaleString("ko-KR") + "원";
+    }
+
+    function calculateRentTax() {
+      const salary = parseFloat(document.getElementById("salary").value) || 0;
+      const monthlyRent = parseFloat(document.getElementById("monthlyRent").value) || 0;
+      const months = parseInt(document.getElementById("months").value, 10) || 0;
+
+      if (salary <= 0 || monthlyRent <= 0 || months <= 0) {
+        alert("총급여액, 월세 금액, 납부 개월 수를 정확히 입력해 주세요.");
+        return;
+      }
+
+      const chkHomeless = document.getElementById("chkHomeless").checked;
+      const chkMoveIn = document.getElementById("chkMoveIn").checked;
+      const chkHouseSize = document.getElementById("chkHouseSize").checked;
+
+      const totalRent = monthlyRent * Math.min(months, 12);
+      const cappedRent = Math.min(totalRent, 1000); // 연간 한도 1,000만 원
+
+      const isEligible = chkHomeless && chkMoveIn && chkHouseSize && salary <= 8000;
+
+      const resultArea = document.getElementById("resultArea");
+      const resultCard = document.getElementById("resultCard");
+      const resultBadge = document.getElementById("resultBadge");
+      const refundAmount = document.getElementById("refundAmount");
+      const resultDesc = document.getElementById("resultDesc");
+      const detailList = document.getElementById("detailList");
+
+      resultArea.style.display = "block";
+
+      if (isEligible) {
+        const rate = salary <= 5500 ? 0.17 : 0.15;
+        const ratePercent = salary <= 5500 ? "17%" : "15%";
+        const taxCredit = cappedRent * rate;
+
+        resultCard.classList.remove("alt");
+        resultBadge.textContent = "월세 세액공제 대상";
+        refundAmount.textContent = "약 " + formatWon(taxCredit);
+        resultDesc.textContent = `총급여 ${salary.toLocaleString()}만 원 구간으로 ${ratePercent} 세액공제율이 적용됩니다.`;
+
+        detailList.innerHTML = `
+          <div><span>연간 총 월세 납부액</span><strong>${formatWon(totalRent)}</strong></div>
+          <div><span>공제 대상 인정 금액 (최대 1,000만 원)</span><strong>${formatWon(cappedRent)}</strong></div>
+          <div><span>적용 공제율</span><strong>${ratePercent}</strong></div>
+        `;
+      } else {
+        // 세액공제 미충족 시 현금영수증 소득공제(30%) 전환 안내
+        const incomeDeduction = totalRent * 0.3;
+        let marginalRate = 0.06;
+        if (salary > 1400 && salary <= 5000) marginalRate = 0.15;
+        else if (salary > 5000 && salary <= 8800) marginalRate = 0.24;
+        else if (salary > 8800 && salary <= 15000) marginalRate = 0.35;
+        else if (salary > 15000) marginalRate = 0.38;
+
+        const estTaxSave = incomeDeduction * marginalRate;
+
+        resultCard.classList.add("alt");
+        resultBadge.textContent = "현금영수증 소득공제 전환 권장";
+        refundAmount.textContent = "약 " + formatWon(estTaxSave);
+        resultDesc.textContent = "월세 세액공제 요건(소득 또는 주택·전입 조건) 미충족 시 홈택스 현금영수증(30%) 공제를 활용할 수 있습니다.";
+
+        detailList.innerHTML = `
+          <div><span>연간 총 월세 납부액</span><strong>${formatWon(totalRent)}</strong></div>
+          <div><span>현금영수증 소득공제 금액 (30%)</span><strong>${formatWon(incomeDeduction)}</strong></div>
+          <div><span>예상 한계세율 (지방소득세 별도)</span><strong>${Math.round(marginalRate * 100)}%</strong></div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
