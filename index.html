@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연말정산 월세 환급액 계산기</title>
+  <style>
+    :root {
+      --primary: #03c75a;
+      --primary-dark: #02b351;
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --sub: #64748b;
+      --border: #e2e8f0;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --warning-text: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--sub);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+    .unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.9rem;
+      color: var(--sub);
+    }
+    .check-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+    .check-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #334155;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .check-item:last-child { margin-bottom: 0; }
+    .check-item input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+    }
+    button.calc-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button.calc-btn:hover {
+      background: var(--primary-dark);
+    }
+    .result-area {
+      display: none;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border);
+    }
+    .result-card {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+    .result-card.alt {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--primary);
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .result-card.alt .badge {
+      background: #d97706;
+    }
+    .amount {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 4px 0;
+    }
+    .desc {
+      font-size: 0.85rem;
+      color: #475569;
+      margin-top: 6px;
+    }
+    .detail-list {
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--sub);
+      text-align: left;
+      background: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .detail-list div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .detail-list div:last-child { margin-bottom: 0; }
+    .notice {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: var(--sub);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>연말정산 월세 환급액 계산기</h1>
+    <p class="subtitle">2026년 귀속 세액공제 및 현금영수증 소득공제 비교</p>
+
+    <div class="form-group">
+      <label for="salary">연간 총급여액 (세전 연봉)</label>
+      <div class="input-wrap">
+        <input type="number" id="salary" placeholder="예: 4500" min="0" />
+        <span class="unit">만 원</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="monthlyRent">월세 금액 (관리비 제외 순수 월세)</label>
+      <div class="input-wrap">
+        <input type="number" id="monthlyRent" placeholder="예: 60" min="0" />
+        <span class="unit">만 원</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="months">연간 월세 납부 개월 수</label>
+      <div class="input-wrap">
+        <input type="number" id="months" value="12" min="1" max="12" />
+        <span class="unit">개월</span>
+      </div>
+    </div>
+
+    <div class="check-box">
+      <div class="check-title">월세 세액공제 필수 요건 체크</div>
+      <label class="check-item">
+        <input type="checkbox" id="chkHomeless" checked />
+        12월 31일 기준 무주택 세대주(또는 요건 충족 세대원)입니다
+      </label>
+      <label class="check-item">
+        <input type="checkbox" id="chkMoveIn" checked />
+        임대차계약서 주소지로 전입신고를 완료했습니다
+      </label>
+      <label class="check-item">
+        <input type="checkbox" id="chkHouseSize" checked />
+        국민주택규모(85㎡ 이하) 또는 기준시가 4억 원 이하 주택입니다
+      </label>
+    </div>
+
+    <button class="calc-btn" onclick="calculateRentTax()">예상 환급액 계산하기</button>
+
+    <div class="result-area" id="resultArea">
+      <div class="result-card" id="resultCard">
+        <span class="badge" id="resultBadge">월세 세액공제 대상</span>
+        <div class="amount"
